@@ -14,18 +14,18 @@ This file is the memory between runs. Update it at the end of every run and comm
 - Keep each run's final message to a few lines: what changed, what is next, what is blocking.
 
 ## Status
-RUNNING (next task: B1)
+WAITING (all tasks that do not need Armaan are done; see video/NEEDS_ARMAAN.md)
 
 ## Tasks (tick when done, with the commit hash)
 - [x] A. Step 0 report (`STEP0_REPORT.md`)
-- [ ] B1. Style matcher: `src/ufcmodel/video/style.py`, following Step 1 rules 1 to 7, measures as listed in the plan, standardised within weight class, recency penalty, similarity threshold chosen and documented. Tests must prove no leakage (describe past opponents using only fights before they met the fighter; the upcoming opponent using only fights before the event).
-- [ ] B2. Run it on the 3 most recent completed cards. Write `video/reports/style_matches_review.md` with, for each main-card fighter: last 3 fights, chosen style match, similarity score, and why. Then set Status to WAITING and write in `NEEDS_ARMAAN.md` that he must say whether the matches look sensible (Stage B gate). Continue to C0 to C4 meanwhile because they do not depend on the gate.
-- [ ] C0. Footage provider: function from `bout_id` to a local path or `None`, reading a watched folder `video/data/footage/<bout_id>.<ext>`. No downloading.
-- [ ] C1. Frame cutter with ffmpeg on CPU: coarse (1 frame per 2 s) and close-up (about 5 per second around position changes), timestamped grids, drop walkouts and round breaks where detectable. Test on a synthetic video made with ffmpeg `lavfi`.
-- [ ] C2. JSON schemas and validator for the coarse and close-up passes. `unclear` is allowed, guessing is not.
-- [ ] C3. DuckDB tables `video_fights`, `video_segments`, `video_events`, `style_matches`, idempotent by (bout_id, prompt_version).
-- [ ] C4. Queue runner with a `fights_per_week` cap in `video/config.yaml`, resumable, stops cleanly when a limit is reached. Document how the vision passes are run (inside a Claude session reading the frame grids, or `claude -p` locally).
-- [ ] F0. Backtest harness with the four versions (baseline, last 3, style match only, both) on walk-forward folds, report log loss, Brier, calibration, footage coverage and uncertainty. Verify it runs end to end with empty or synthetic video features. Do not draw conclusions from synthetic data.
+- [x] B1. Style matcher: `src/ufcmodel/video/style.py`, following Step 1 rules 1 to 7, measures as listed in the plan, standardised within weight class, recency penalty, similarity threshold chosen and documented. Tests must prove no leakage (describe past opponents using only fights before they met the fighter; the upcoming opponent using only fights before the event). (937eacc)
+- [x] B2. Run it on the 3 most recent completed cards. Write `video/reports/style_matches_review.md` with, for each main-card fighter: last 3 fights, chosen style match, similarity score, and why. Then set Status to WAITING and write in `NEEDS_ARMAAN.md` that he must say whether the matches look sensible (Stage B gate). Continue to C0 to C4 meanwhile because they do not depend on the gate. (a88c912)
+- [x] C0. Footage provider: function from `bout_id` to a local path or `None`, reading a watched folder `video/data/footage/<bout_id>.<ext>`. No downloading. (3ebc353)
+- [x] C1. Frame cutter with ffmpeg on CPU: coarse (1 frame per 2 s) and close-up (about 5 per second around position changes), timestamped grids, drop walkouts and round breaks where detectable. Test on a synthetic video made with ffmpeg `lavfi`. (3ebc353)
+- [x] C2. JSON schemas and validator for the coarse and close-up passes. `unclear` is allowed, guessing is not. (b534ae4)
+- [x] C3. DuckDB tables `video_fights`, `video_segments`, `video_events`, `style_matches`, idempotent by (bout_id, prompt_version). (5ec64aa)
+- [x] C4. Queue runner with a `fights_per_week` cap in `video/config.yaml`, resumable, stops cleanly when a limit is reached. Document how the vision passes are run (inside a Claude session reading the frame grids, or `claude -p` locally). (89a8330)
+- [x] F0. Backtest harness with the four versions (baseline, last 3, style match only, both) on walk-forward folds, report log loss, Brier, calibration, footage coverage and uncertainty. Verify it runs end to end with empty or synthetic video features. Do not draw conclusions from synthetic data. (b195a39)
 - [ ] STOP D. Accuracy test on 10 hand-labelled fights. Needs footage files and hand labels from Armaan.
 - [ ] STOP E. Measure plan usage on 3 fights. Needs Armaan's usage bar and footage.
 - [ ] STOP F. Real backtest. Needs footage for enough fights (hundreds, see Step 0 conflict 2).
@@ -38,3 +38,4 @@ RUNNING (next task: B1)
 
 ## Log
 - 2026-12-22: Branch created, Step 0 done, setup verified in the cloud (77 tests pass, ffmpeg present, data to 2026-12-12).
+- 2026-12-22 (run 2): B1 to C4 and F0 done, 109 tests pass. B2 review has 14 of 30 fighter slots empty (debutants or nothing above the 0.55 threshold). Stage B gate is waiting on Armaan (NEEDS_ARMAAN.md). F0 checked on the real walk-forward baseline (5,256 bouts, holdout cut at 2025-10-25) with empty video features: runs end to end. Added `video` extra in pyproject (pandas, pillow). Remaining tasks (D, E, F, G) need footage, labels or his usage bar.
