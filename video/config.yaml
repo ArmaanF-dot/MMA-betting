@@ -1,0 +1,12 @@
+# Video analysis settings (read by ufcmodel.video.queue)
+fights_per_week: 5          # PLACEHOLDER. Set from the Stage E measurement: at most half of the weekly plan limit.
+main_card_bouts: 5          # bouts per card from the top of the card
+recent_fights: 3            # last N UFC fights per fighter
+closeup_for_latest: 2       # latest N of those also get the close-up pass (the 3rd gets coarse only)
+footage_dir: video/data/footage
+results_dir: video/data/results     # JSON replies from the vision passes land here as <bout_id>.<coarse|closeup>.json
+work_dir: video/data/work           # frames and grids (git-ignored)
+db_path: video/data/video.duckdb
+models:
+  coarse: sonnet-5.6
+  closeup: opus-5.6
