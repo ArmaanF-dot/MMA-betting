@@ -136,3 +136,10 @@ def test_real_database_smoke():
     t = S.load_table(con)
     assert {"opp_id", "date", "weight_class"} <= set(t.columns)
     assert (t.fighter_id != t.opp_id).all()
+
+
+def test_nonstandard_weight_class_resolves_to_fighters_usual_class():
+    t, f = _world()
+    m = S.StyleMatcher(t, f)
+    assert m.resolve_wc("Catch Weight", ["fill1", "fill2"], "2022-01-01") == "Lightweight"
+    assert m.resolve_wc("Lightweight", ["fill1"], "2022-01-01") == "Lightweight"

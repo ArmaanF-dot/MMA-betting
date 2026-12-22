@@ -51,6 +51,7 @@ class Match:
     n_recent: int                      # how many last-fights exist (<=3)
     recent_bout_ids: list = field(default_factory=list)
     reason: str = ""
+    weight_class: str = ""             # class used for standardisation (catch weight etc. resolved)
 
 
 def load_table(con) -> pd.DataFrame:
@@ -78,6 +79,10 @@ def _pooled(rows: pd.DataFrame) -> dict:
     s = rows[["fight_seconds", "td_a", "ctrl_sec", "sig_a", "sig_l", "head_l", "body_l", "leg_l",
               "dist_l", "clinch_l", "ground_l"]].fillna(0).sum()
     return {k: float(v) for k, v in s.items()}
+
+
+STANDARD_CLASSES = {"Flyweight", "Bantamweight", "Featherweight", "Lightweight", "Welterweight", "Middleweight",
+                    "Light Heavyweight", "Heavyweight", "Women's Strawweight", "Women's Flyweight", "Women's Bantamweight"}
 
 
 class StyleMatcher:
@@ -181,6 +186,19 @@ class StyleMatcher:
     def similarity(dist: float) -> float:
         return 1.0 / (1.0 + dist)
 
+    def resolve_wc(self, wc: str, fighter_ids, before) -> str:
+        """Catch weight, BMF, open weight etc. have no usable standardisation group: use the most common standard
+        class the fighters fought in before the event."""
+        if wc in STANDARD_CLASSES:
+            return wc
+        counts: dict = {}
+        for fid in fighter_ids:
+            g = self.by_fighter.get(fid)
+            if g is not None:
+                for c in g[(g.date < pd.Timestamp(before)) & g.weight_class.isin(STANDARD_CLASSES)].weight_class:
+                    counts[c] = counts.get(c, 0) + 1
+        return max(counts, key=counts.get) if counts else wc
+
     def last_fights(self, fighter_id: str, event_date, n: int = 3) -> pd.DataFrame:
         g = self.by_fighter.get(fighter_id)
         if g is None:
@@ -190,8 +208,9 @@ class StyleMatcher:
     def match(self, fighter_id: str, opponent_id: str, event_id: str, event_date, wc: str,
               has_footage: Callable[[str], bool] | None = None, n_recent: int = 3) -> Match:
         ed = pd.Timestamp(event_date)
+        wc = self.resolve_wc(wc, [fighter_id, opponent_id], ed)
         recent = self.last_fights(fighter_id, ed, n_recent)
-        m = Match(fighter_id, event_id, None, None, None, None, False, len(recent), list(recent.bout_id))
+        m = Match(fighter_id, event_id, None, None, None, None, False, len(recent), list(recent.bout_id), weight_class=wc)
         target = self.profile(opponent_id, ed, wc)
         if target is None:
             m.reason = "upcoming opponent has too few earlier UFC fights to describe"
