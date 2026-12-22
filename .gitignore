@@ -8,3 +8,6 @@ cards/*.csv
 ufc-ui/data.json
 ufc-ui/index.html
 docs/fightweek*.html
+
+# video analysis: footage, frames and scratch output never go in git
+video/data/
