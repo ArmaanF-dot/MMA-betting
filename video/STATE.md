@@ -39,3 +39,4 @@ WAITING (all tasks that do not need Armaan are done; see video/NEEDS_ARMAAN.md)
 ## Log
 - 2026-12-22: Branch created, Step 0 done, setup verified in the cloud (77 tests pass, ffmpeg present, data to 2026-12-12).
 - 2026-12-22 (run 2): B1 to C4 and F0 done, 109 tests pass. B2 review has 14 of 30 fighter slots empty (debutants or nothing above the 0.55 threshold). Stage B gate is waiting on Armaan (NEEDS_ARMAAN.md). F0 checked on the real walk-forward baseline (5,256 bouts, holdout cut at 2025-10-25) with empty video features: runs end to end. Added `video` extra in pyproject (pandas, pillow). Remaining tasks (D, E, F, G) need footage, labels or his usage bar.
+- 2026-12-23: Armaan asked Claude to do the remaining work in the cloud. Claude reviewed the Stage B matches (note in NEEDS_ARMAAN.md), no code changes. D to G still need footage, hand labels and his usage bar.
